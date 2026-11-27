@@ -2,7 +2,7 @@
 
 Portable PHP-Web-App zum Diktieren, KI-Aufbereiten, Vorlesen, Kopieren und Teilen von Nachrichten.
 
-Version **2.8.1 (08.09.2026)**
+Version **2.9.1 (27.11.2026)**
 
 ## Funktionsumfang
 
@@ -12,13 +12,15 @@ Version **2.8.1 (08.09.2026)**
 - ausschließlich „OK“ beendet und transkribiert; „Abbruch“ oder Escape verwirft ohne Upload, auch während der Mikrofonfreigabe
 - keine Start-/Stop-Pings und kein automatischer Stopp bei Sprechpausen
 - nach 60 Sekunden wird das Mikrofon freigegeben; erst „OK“ sendet die gepufferte Aufnahme
-- serverseitige Transkription mit `gpt-4o-mini-transcribe`
-- Aufbereitung über die Responses API mit `gpt-5.6-terra`, `reasoning.effort: low` und Structured Outputs
+- serverseitige Transkription mit `gpt-transcribe`
+- Aufbereitung über die Responses API mit `gpt-6.2-sol`, `reasoning.effort: low` und Structured Outputs
 - Umsetzung eingebetteter gesprochener Anweisungen zu Sprache, Ton, Duzen/Siezen, Kürze, Emojis, Einfügen und Anhängen
 - Erkennung reiner Formatierungsanweisungen, die auf den vorhandenen Entwurf angewendet und nicht als neuer Text angehängt werden
 - schnelle Tastaturbearbeitung, Rückgängig-Verlauf, Löschen, Kopieren und Web Share/WhatsApp
-- Vorlesen mit `gpt-4o-mini-tts`
-- große Schrift bei Viewports unter 1000 Pixel
+- Nach dem Kopieren bleibt der Entwurf zum erneuten Einfügen stehen. Ein Tipp auf „Löschen“ leert die kopierte Fassung ohne Rückfrage. Bei geändertem Text fragt die App wieder nach.
+- Nach erfolgreichem Teilen über den Systemdialog wird das Textfeld automatisch geleert. „Rückgängig“ holt den Text zurück. Änderungen während der Übertragung bleiben erhalten. Beim WhatsApp-Link kann die App den Versand nicht prüfen und behält den Entwurf.
+- Vorlesen mit der Stimme Coral über `gpt-audio-1.5` und Chat Completions
+- größere Entwurfsschrift und besser lesbare Bedienelemente bei mittleren Bildschirmbreiten von 391 bis 1199 CSS-Pixeln
 - installierbare Web-App mit Manifest und App-Shell-Service-Worker
 
 Die Sprachschwelle kann im Aufnahmedialog live eingestellt werden und bleibt lokal im Browser gespeichert. Vorgabe: 0,052 RMS. Nach 300 ms Einschwingzeit startet ein Signal oberhalb der Schwelle die Aufnahme; bis dahin ist „OK“ deaktiviert. `assets/audio-core.js` enthält Pegelerkennung, Audiovorlauf und WAV-Kodierung; `assets/capture-worklet.js` verarbeitet das Mikrofonsignal. Abbruch, Fehler und Verlassen der Seite geben Mikrofon und AudioContext frei. Die maximale WAV-Datei ist mit 1.920.044 Bytes kleiner als das serverseitige 10-MiB-Limit.

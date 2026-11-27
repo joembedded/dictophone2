@@ -19,7 +19,7 @@ const confirmDialog = document.querySelector('#confirm-dialog');
 const confirmCancel = document.querySelector('#confirm-cancel');
 const confirmClear = document.querySelector('#confirm-clear');
 const MAX_HISTORY = 80;
-const APP_VERSION = '2.8.1 (08.09.2026)';
+const APP_VERSION = '2.9.1 (27.11.2026)';
 const history = [];
 
 let busy = false;
@@ -27,6 +27,7 @@ let currentAudioUrl = null;
 let lastTypingSnapshotAt = 0;
 let clientLogInFlight = false;
 let toastTimer = null;
+let lastCopiedText = null;
 
 const recording = createRecordingController({
     onAccept: (blob, { selectionStart, selectionEnd }) => { void processAudio(blob, selectionStart, selectionEnd); },
@@ -349,17 +350,19 @@ async function speakDraft() {
 }
 
 async function copyDraft() {
-    if (!draft.value) {
+    const text = draft.value;
+    if (!text) {
         setStatus('Kein Text zum Kopieren.');
         return;
     }
     try {
         if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(draft.value);
+            await navigator.clipboard.writeText(text);
         } else {
             draft.select();
             if (!document.execCommand('copy')) throw new Error('Kopieren wurde vom Browser abgelehnt.');
         }
+        lastCopiedText = text;
         setStatus('In die Zwischenablage kopiert');
     } catch (error) {
         await reportClientError('clipboard_error', error);
@@ -368,18 +371,20 @@ async function copyDraft() {
 }
 
 async function shareDraft() {
-    const text = draft.value.trim();
-    if (!text) {
+    const text = draft.value;
+    if (!text.trim()) {
         setStatus('Kein Text zum Teilen.');
         return;
     }
     try {
         if (navigator.share) {
             await navigator.share({ title: 'Nachricht', text });
+            if (draft.value === text) clearDraft();
+            setStatus('Nachricht geteilt');
         } else {
             window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+            setStatus('Zum Senden in WhatsApp bestätigen');
         }
-        setStatus('Nachricht geteilt');
     } catch (error) {
         if (error.name !== 'AbortError') {
             await reportClientError('share_error', error);
@@ -399,9 +404,21 @@ undoButton.addEventListener('click', () => {
     const previous = history.pop();
     if (previous) restoreState(previous);
 });
+function clearDraft() {
+    snapshot(true);
+    draft.value = '';
+    lastCopiedText = null;
+    draft.focus();
+}
+
 clearButton.addEventListener('click', () => {
     if (!draft.value) return;
-    confirmDialog.showModal();
+    if (draft.value === lastCopiedText) {
+        clearDraft();
+        setStatus('Entwurf gelöscht');
+    } else {
+        confirmDialog.showModal();
+    }
 });
 infoButton.addEventListener('click', () => {
     showMessage('DictoPhone AI', `Diktier-App mit KI-Aufbereitung
@@ -419,10 +436,8 @@ confirmCancel.addEventListener('click', () => {
     draft.focus();
 });
 confirmClear.addEventListener('click', () => {
-    snapshot(true);
-    draft.value = '';
     confirmDialog.close();
-    draft.focus();
+    clearDraft();
     setStatus('Entwurf gelöscht');
 });
 messageClose.addEventListener('click', () => {

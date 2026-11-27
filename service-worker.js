@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nachrichten-diktat-v17';
+const CACHE_NAME = 'nachrichten-diktat-v19';
 const APP_SHELL = [
     './',
     'index.html',

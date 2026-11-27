@@ -2,8 +2,8 @@
 declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
-const FORMAT_MODEL = 'gpt-5.6-terra';
-const TRANSCRIPTION_MODEL = 'gpt-4o-mini-transcribe';
+const FORMAT_MODEL = 'gpt-6.2-sol';
+const TRANSCRIPTION_MODEL = 'gpt-transcribe';
 const MAX_TEXT_CHARS = 12000;
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 
@@ -183,7 +183,7 @@ Klassifikation:
 
 Wissensbasis für Korrekturen:
 - Oft verwendete Namen: Wickenhäuser, Laurali (nicht Laura Lee), Constantin, Consti, Torsten, Nico, Marcus
-- Oft verwendete Begriffe sind: GitHub, TerraTransfer, GeoPrecision, JoEmbedded
+- Oft verwendete Begriffe sind: GitHub, TerraTransfer, GeoPrecision, JoEmbedded, JPIoT
 
 Operationsregeln:
 - mode=format: Überarbeite current_draft vollständig; operation muss replace_all sein.
@@ -207,8 +207,10 @@ $modelInput = json_encode([
 $result = openAiJson('https://api.openai.com/v1/responses', [
     'model' => FORMAT_MODEL,
     'reasoning' => ['effort' => 'low'],
-    'instructions' => $instructions,
-    'input' => $modelInput,
+    'input' => [
+        ['role' => 'developer', 'content' => $instructions],
+        ['role' => 'user', 'content' => $modelInput],
+    ],
     'max_output_tokens' => 5000,
     'store' => false,
     'text' => [

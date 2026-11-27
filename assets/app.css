@@ -106,7 +106,13 @@ button:disabled {
 #undo-button:hover { background: #c8ffc822; }
 #info-button { color: #aaa; }
 #info-button:hover { background: #aaaaaa22; }
-#clear-button { color: var(--red); }
+#clear-button {
+    min-width: 48px;
+    min-height: 48px;
+    flex-grow: 1.35;
+    font-size: 1.65rem;
+    color: var(--red);
+}
 #clear-button:hover { background: #ff444422; }
 
 .btn-pair {
@@ -308,7 +314,7 @@ button:disabled {
 
 @media (min-width: 560px) {
     .controls {
-        grid-template-columns: repeat(6, minmax(0, auto));
+        grid-template-columns: repeat(5, minmax(max-content, auto)) minmax(144px, auto);
     }
 }
 
@@ -337,4 +343,11 @@ button:disabled {
     .controls { gap: 6px; }
     .btn-pair { gap: 6px; }
     button { padding-inline: 5px; font-size: .8rem; letter-spacing: .025em; }
+}
+
+@media (min-width: 391px) and (max-width: 1199px) {
+    #draft { font-size: 1.8rem; line-height: 1.5; }
+    .record-top > span:first-child, .capture-badge, .meter-label { font-size: .875rem; }
+    #capture-status, .threshold-label, .toast, .record-actions button { font-size: 1rem; }
+    #format-button, #share-button { font-size: 1.35rem; }
 }
